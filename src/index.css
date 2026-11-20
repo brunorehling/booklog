@@ -1,45 +1,140 @@
 @import "tailwindcss";
 
+/* =========================================================
+   DESIGN SYSTEM — mesmo visual do booklog.html
+   Os nomes dos tokens continuam os mesmos de antes (bg-superficie,
+   text-texto-2, border-borda...), só os valores mudaram.
+   ========================================================= */
 @theme {
-  --color-fundo: #FAF5FF;
-  --color-superficie: #FFFFFF;
-  --color-superficie-2: #F3E8FF;
-  --color-texto: #4C1D95;
-  --color-texto-forte: #2E1065;
-  --color-texto-2: #6B5B95;
-  --color-borda: #E4D4F7;
-  --color-primaria: #7C3AED;
-  --color-primaria-hover: #6D28D9;
+  --color-fundo: #F4EFE6;          /* papel */
+  --color-superficie: #FFFDF8;
+  --color-superficie-2: #EAE3D6;
+  --color-texto: #2B2722;
+  --color-texto-forte: #15120E;    /* tinta */
+  --color-texto-2: #6B6358;        /* secundário */
+  --color-borda: #DCD3C3;
+  --color-primaria: #A8401A;       /* terracota: marca e links */
+  --color-primaria-hover: #8A3112;
   --color-sobre-primaria: #FFFFFF;
-  --color-cta: #15803D;
-  --color-cta-hover: #166534;
-  --color-perigo: #B91C1C;
+  --color-cta: #2E7A4C;            /* verde = registrar / publicar */
+  --color-cta-hover: #24613C;
+  --color-sobre-cta: #FFFFFF;
+  --color-perigo: #B42318;
+  --color-estrela: #C27A00;        /* nota tem cor própria, separada da marca */
+  --color-estrela-off: #D8CEBD;
+  --color-barra: #CDBFA8;          /* barras do histograma */
 
-  --font-titulo: "Cormorant Garamond", Garamond, Georgia, serif;
-  --font-corpo: "Libre Baskerville", Georgia, "Times New Roman", serif;
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-titulo: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-corpo: "Newsreader", Georgia, "Times New Roman", serif;  /* texto de review */
+  --font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --shadow-capa: 0 1px 2px rgba(40, 30, 15, .14), 0 8px 20px -10px rgba(40, 30, 15, .35);
 }
 
+/* modo escuro: segue o sistema, ou força com <html data-theme="dark"> */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-fundo: #0F0A1A;
-    --color-superficie: #1A1229;
-    --color-superficie-2: #251A3A;
-    --color-texto: #EDE9FE;
-    --color-texto-forte: #FFFFFF;
-    --color-texto-2: #B4A7D6;
-    --color-borda: #33264D;
-    --color-primaria: #A78BFA;
-    --color-primaria-hover: #C4B5FD;
-    --color-sobre-primaria: #1E0B3B;
-    --color-cta: #22C55E;
-    --color-cta-hover: #4ADE80;
-    --color-perigo: #FCA5A5;
+  :root:not([data-theme="light"]) {
+    --color-fundo: #14181C;
+    --color-superficie: #1B2026;
+    --color-superficie-2: #262D36;
+    --color-texto: #C5CDD6;
+    --color-texto-forte: #F4F6F8;
+    --color-texto-2: #8E9BA8;
+    --color-borda: #2C343E;
+    --color-primaria: #FF8C55;
+    --color-primaria-hover: #FFA677;
+    --color-sobre-primaria: #1E0E05;
+    --color-cta: #3DBE6E;
+    --color-cta-hover: #5FD38A;
+    --color-sobre-cta: #06210F;
+    --color-perigo: #FF9C8F;
+    --color-estrela: #F2B53A;
+    --color-estrela-off: #3A4450;
+    --color-barra: #3D4855;
+    --shadow-capa: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 22px -10px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-fundo: #14181C;
+  --color-superficie: #1B2026;
+  --color-superficie-2: #262D36;
+  --color-texto: #C5CDD6;
+  --color-texto-forte: #F4F6F8;
+  --color-texto-2: #8E9BA8;
+  --color-borda: #2C343E;
+  --color-primaria: #FF8C55;
+  --color-primaria-hover: #FFA677;
+  --color-sobre-primaria: #1E0E05;
+  --color-cta: #3DBE6E;
+  --color-cta-hover: #5FD38A;
+  --color-sobre-cta: #06210F;
+  --color-perigo: #FF9C8F;
+  --color-estrela: #F2B53A;
+  --color-estrela-off: #3A4450;
+  --color-barra: #3D4855;
+  --shadow-capa: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 22px -10px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: var(--color-fundo);
+    color: var(--color-texto);
+    font-family: var(--font-ui);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--color-primaria); outline-offset: 2px; border-radius: 4px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+}
+
+/* =========================================================
+   COMPONENTES — o que é chato de fazer só com classes do Tailwind
+   ========================================================= */
+@layer components {
+  /* rótulo de seção: "POPULARES NA TURMA", "LENDO AGORA"... */
+  .rotulo {
+    font-family: var(--font-ui); font-size: .78rem; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--color-texto-2);
+  }
+
+  /* botões */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 40px; padding: 0 16px; border-radius: 8px;
+    border: 1px solid var(--color-borda); background: var(--color-superficie); color: var(--color-texto-forte);
+    font-family: var(--font-ui); font-weight: 600; font-size: .9rem; white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--color-texto-forte); }
+  .btn-primaria { background: var(--color-primaria); border-color: var(--color-primaria); color: var(--color-sobre-primaria); }
+  .btn-primaria:hover:not(:disabled) { background: var(--color-primaria-hover); border-color: var(--color-primaria-hover); }
+  .btn-cta { background: var(--color-cta); border-color: var(--color-cta); color: var(--color-sobre-cta); }
+  .btn-cta:hover:not(:disabled) { background: var(--color-cta-hover); border-color: var(--color-cta-hover); }
+
+  /* capa: sempre 2:3, com lombada. A capa gerada (sem foto) usa
+     container query, então o texto escala em qualquer largura. */
+  .capa {
+    position: relative; aspect-ratio: 2 / 3; flex-shrink: 0; overflow: hidden;
+    border-radius: 3px; color: #FFFFFF; background-color: var(--color-superficie-2);
+    object-fit: cover;
+    box-shadow: inset 3px 0 0 rgba(0, 0, 0, .22), inset 4px 0 0 rgba(255, 255, 255, .07), var(--shadow-capa);
+    container-type: inline-size;
+  }
+  .capa-dentro { height: 100%; display: flex; flex-direction: column; gap: 6cqi; padding: 12cqi 10cqi 10cqi 14cqi; }
+  .capa-titulo {
+    font-family: var(--font-titulo); font-weight: 600; line-height: 1.05; font-size: 14cqi;
+    overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .capa-linha { height: 1.5cqi; min-height: 1px; width: 26cqi; background: currentColor; opacity: .6; }
+  .capa-autor {
+    margin-top: auto; font-family: var(--font-ui); font-size: 8.5cqi; line-height: 1.15;
+    opacity: .85; text-transform: uppercase; letter-spacing: .06em;
   }
 }
 
-body {
-  background: var(--color-fundo);
-  color: var(--color-texto);
-  font-family: var(--font-corpo);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

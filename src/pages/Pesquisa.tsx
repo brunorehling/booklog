@@ -1,30 +1,41 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { buscarNaGoogle } from "../services/Livros"
 import { adicionarNaLista } from "../services/Lista"
 import { getErrorMessage } from "../services/api"
 import type { LivroGoogle } from "../types/LivroType"
 
 export default function Pesquisa(){
-    const [termo, setTermo] = useState("")
+    const [params, setParams] = useSearchParams()
+    const q = params.get("q") ?? ""
+    const [termo, setTermo] = useState(q)
     const [resultados, setResultados] = useState<LivroGoogle[]>([])
-    const [carregando, setCarregando] = useState(false)
+    const [carregando, setCarregando] = useState(!!q.trim())
     const [salvando, setSalvando] = useState<string | null>(null)
     const [erro, setErro] = useState("")
     const navigate = useNavigate()
 
-    async function buscar(e: React.FormEvent) {
-        e.preventDefault()
-        if (!termo.trim()) return
-        setCarregando(true)
+    const [qAnterior, setQAnterior] = useState(q)
+    if (q !== qAnterior) {
+        setQAnterior(q)
+        setTermo(q)
+        setCarregando(!!q.trim())
         setErro("")
-        try {
-        setResultados(await buscarNaGoogle(termo))
-        } catch (e) {
-        setErro(getErrorMessage(e))
-        } finally {
-        setCarregando(false)
-        }
+    }
+
+    useEffect(() => {
+        if (!q.trim()) return
+        let ativo = true 
+        buscarNaGoogle(q)
+        .then((r) => ativo && setResultados(r))
+        .catch((e) => ativo && setErro(getErrorMessage(e)))
+        .finally(() => ativo && setCarregando(false))
+        return () => { ativo = false }
+    }, [q])
+
+    function buscar(e: React.FormEvent) {
+        e.preventDefault()
+        if (termo.trim()) setParams({ q: termo.trim() })
     }
 
     async function escolher(livro: LivroGoogle) {

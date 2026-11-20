@@ -18,13 +18,18 @@ const GENEROS: Record<Genero, string> = {
 function corDaCapa(texto: string) {
   let h = 0
   for (const c of texto) h = (h * 31 + c.charCodeAt(0)) % 360
-  return `hsl(${h} 48% 38%)`
+  return `hsl(${h} 42% 36%)`
 }
 
-// compacta = capa pequena (listas, citações), com menos espaço e texto menor
-export function Capa({ livro, compacta = false }: { livro: Pick<Livro, 'nome' | 'foto'>; compacta?: boolean }) {
+type CapaProps = {
+  livro: Pick<Livro, 'nome' | 'foto'> & { autor?: Livro['autor'] }
+  compacta?: boolean
+  className?: string 
+}
+
+export function Capa({ livro, compacta = false, className }: CapaProps) {
   const [erro, setErro] = useState(false)
-  const tamanho = compacta ? 'w-14 rounded' : 'w-20 rounded-md sm:w-24'
+  const tamanho = className ?? (compacta ? 'w-13' : 'w-20 sm:w-24')
 
   if (livro.foto && !erro) {
     return (
@@ -33,19 +38,18 @@ export function Capa({ livro, compacta = false }: { livro: Pick<Livro, 'nome' | 
         alt={`Capa de ${livro.nome}`}
         loading="lazy"
         onError={() => setErro(true)}
-        className={`aspect-2/3 shrink-0 object-cover ${tamanho}`}
+        className={`capa ${tamanho}`}
       />
     )
   }
 
   return (
-    <div
-      aria-hidden="true"
-      style={{ background: corDaCapa(livro.nome) }}
-      className={`flex aspect-2/3 shrink-0 flex-col justify-between overflow-hidden text-white ${tamanho} ${compacta ? 'p-1.5' : 'p-2'}`}
-    >
-      <span className={`font-titulo leading-tight font-bold wrap-break-word ${compacta ? 'line-clamp-4 text-[10px]' : 'text-sm'}`}>{livro.nome}</span>
-      <span className={`rounded bg-current opacity-70 ${compacta ? 'h-px w-4' : 'h-0.5 w-7'}`} />
+    <div aria-hidden="true" style={{ backgroundColor: corDaCapa(livro.nome) }} className={`capa ${tamanho}`}>
+      <div className="capa-dentro">
+        <span className="capa-titulo">{livro.nome}</span>
+        <span className="capa-linha" />
+        {livro.autor?.nome && <span className="capa-autor">{livro.autor.nome}</span>}
+      </div>
     </div>
   )
 }
