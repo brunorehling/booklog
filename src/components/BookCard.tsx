@@ -21,8 +21,10 @@ function corDaCapa(texto: string) {
   return `hsl(${h} 48% 38%)`
 }
 
-function Capa({ livro }: { livro: Livro }) {
+// compacta = capa pequena (listas, citações), com menos espaço e texto menor
+export function Capa({ livro, compacta = false }: { livro: Pick<Livro, 'nome' | 'foto'>; compacta?: boolean }) {
   const [erro, setErro] = useState(false)
+  const tamanho = compacta ? 'w-14 rounded' : 'w-20 rounded-md sm:w-24'
 
   if (livro.foto && !erro) {
     return (
@@ -31,7 +33,7 @@ function Capa({ livro }: { livro: Livro }) {
         alt={`Capa de ${livro.nome}`}
         loading="lazy"
         onError={() => setErro(true)}
-        className="aspect-2/3 w-20 shrink-0 rounded-md object-cover sm:w-24"
+        className={`aspect-2/3 shrink-0 object-cover ${tamanho}`}
       />
     )
   }
@@ -40,10 +42,10 @@ function Capa({ livro }: { livro: Livro }) {
     <div
       aria-hidden="true"
       style={{ background: corDaCapa(livro.nome) }}
-      className="flex aspect-2/3 w-20 shrink-0 flex-col justify-between rounded-md p-2 text-white sm:w-24"
+      className={`flex aspect-2/3 shrink-0 flex-col justify-between overflow-hidden text-white ${tamanho} ${compacta ? 'p-1.5' : 'p-2'}`}
     >
-      <span className="font-titulo text-sm leading-tight font-bold wrap-break-word">{livro.nome}</span>
-      <span className="h-0.5 w-7 rounded bg-current opacity-70" />
+      <span className={`font-titulo leading-tight font-bold wrap-break-word ${compacta ? 'line-clamp-4 text-[10px]' : 'text-sm'}`}>{livro.nome}</span>
+      <span className={`rounded bg-current opacity-70 ${compacta ? 'h-px w-4' : 'h-0.5 w-7'}`} />
     </div>
   )
 }

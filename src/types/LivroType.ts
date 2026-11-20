@@ -7,8 +7,9 @@ export interface Autor {
 
 export interface Livro {
   id: number
+  googleId: string | null
   nome: string
-  dataLancamento: string
+  dataLancamento: string | null
   foto: string
   descricao: string
   genero: Genero | null
@@ -29,4 +30,14 @@ export interface LivroRequest {
 
 export interface AutorRequest {
   nome: string
+}
+
+export interface LivroGoogle {
+  googleId: string
+  nome: string
+  autor: string | null
+  dataLancamento: string | null
+  foto: string
+  descricao: string
+  paginas: number | null
 }

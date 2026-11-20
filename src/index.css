@@ -13,6 +13,7 @@
   --color-sobre-primaria: #FFFFFF;
   --color-cta: #15803D;
   --color-cta-hover: #166534;
+  --color-perigo: #B91C1C;
 
   --font-titulo: "Cormorant Garamond", Garamond, Georgia, serif;
   --font-corpo: "Libre Baskerville", Georgia, "Times New Roman", serif;
@@ -33,6 +34,7 @@
     --color-sobre-primaria: #1E0B3B;
     --color-cta: #22C55E;
     --color-cta-hover: #4ADE80;
+    --color-perigo: #FCA5A5;
   }
 }
 

@@ -1,12 +1,20 @@
 import { api, TOKEN_KEY, USUARIO_KEY } from './api'
-import type { LoginRequest, LoginResponse } from '../types/UsuarioType'
+import type { LoginRequest, LoginResponse, Usuario, UsuarioLogado } from '../types/UsuarioType'
 
 
-export async function login(credenciais: LoginRequest): Promise<LoginResponse> {
+export async function login(credenciais: LoginRequest): Promise<UsuarioLogado> {
   const { data } = await api.post<LoginResponse>('/usuarios/login', credenciais)
   localStorage.setItem(TOKEN_KEY, data.token)
-  localStorage.setItem(USUARIO_KEY, JSON.stringify({ id: data.id, email: data.email }))
-  return data
+
+  // o login não devolve o nome, então busca o usuário (se falhar, segue sem nome)
+  const nome = await api
+    .get<Usuario>(`/usuarios/${data.id}`)
+    .then((r) => r.data.nome)
+    .catch(() => null)
+
+  const usuario: UsuarioLogado = { id: data.id, email: data.email, nome }
+  localStorage.setItem(USUARIO_KEY, JSON.stringify(usuario))
+  return usuario
 }
 
 export function logout(): void {
@@ -14,7 +22,7 @@ export function logout(): void {
   localStorage.removeItem(USUARIO_KEY)
 }
 
-export function getUsuarioLogado(): Omit<LoginResponse, 'token'> | null {
+export function getUsuarioLogado(): UsuarioLogado | null {
   try {
     const salvo = localStorage.getItem(USUARIO_KEY)
     return salvo ? JSON.parse(salvo) : null

@@ -23,3 +23,10 @@ export interface LoginResponse {
   email: string
   token: string
 }
+
+// O que fica salvo no localStorage depois do login (o nome vem de GET /usuarios/:id)
+export interface UsuarioLogado {
+  id: number
+  email: string
+  nome: string | null
+}
