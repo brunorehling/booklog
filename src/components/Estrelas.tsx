@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 type EstrelasProps = {
   nota: number         
   mostrarNumero?: boolean
@@ -27,5 +29,50 @@ export default function Estrelas({ nota, mostrarNumero = false, tamanho = 14 }: 
       </span>
       {mostrarNumero && `${n}/5`}
     </span>
+  )
+}
+
+type EscolherNotaProps = {
+  valor: number
+  onChange: (nota: number) => void
+  className?: string
+}
+
+const LEGENDAS = ['', 'Não gostei', 'Fraco', 'Bom', 'Muito bom', 'Excelente']
+
+// seletor de nota: radios de verdade (setas do teclado funcionam), estrelas só como visual
+export function EscolherNota({ valor, onChange, className = '' }: EscolherNotaProps) {
+  const [hover, setHover] = useState(0)
+  const mostrada = hover || valor
+
+  return (
+    <fieldset className={className}>
+      <legend className="mb-1.5 text-sm font-semibold text-texto-forte">Nota</legend>
+      <div className="flex items-center" onMouseLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <label
+            key={i}
+            onMouseEnter={() => setHover(i)}
+            className="grid size-11 cursor-pointer place-items-center rounded-lg transition-transform hover:scale-110 has-focus-visible:outline-2 has-focus-visible:outline-primaria"
+          >
+            <input
+              type="radio"
+              name="nota"
+              value={i}
+              checked={valor === i}
+              onChange={() => onChange(i)}
+              className="sr-only"
+            />
+            <span className="sr-only">{i} {i === 1 ? 'estrela' : 'estrelas'}</span>
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" className={i <= mostrada ? 'fill-estrela' : 'fill-estrela-off'}>
+              <path d={ESTRELA} />
+            </svg>
+          </label>
+        ))}
+        <span className="ml-2.5 text-sm text-texto-2" aria-hidden="true">
+          {mostrada ? LEGENDAS[mostrada] : ''}
+        </span>
+      </div>
+    </fieldset>
   )
 }

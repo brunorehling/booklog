@@ -5,6 +5,7 @@ import Estrelas from './Estrelas'
 type ListaBookCardProps = {
   item: ItemLista
   onMudarStatus: (item: ItemLista, novo: StatusLeitura) => void
+  onEscreverReview: (item: ItemLista) => void
 }
 
 const NOMES_STATUS: Record<StatusLeitura, string> = {
@@ -27,7 +28,7 @@ function quando(item: ItemLista) {
   return `guardado ${t}`
 }
 
-export default function ListaBookCard({ item, onMudarStatus }: ListaBookCardProps) {
+export default function ListaBookCard({ item, onMudarStatus, onEscreverReview }: ListaBookCardProps) {
   const { livro } = item
   const proximo = PROXIMO[item.status]
   const idSelect = `status-${item.id}`
@@ -47,6 +48,15 @@ export default function ListaBookCard({ item, onMudarStatus }: ListaBookCardProp
 
       <div className="flex flex-wrap items-center gap-2">
         {item.review && <Estrelas nota={item.review.nota} />}
+
+        {item.status === 'LIDO' && !item.review && (
+          <button type="button" className="btn btn-cta" onClick={() => onEscreverReview(item)}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+            </svg>
+            Escrever review
+          </button>
+        )}
 
         {proximo && (
           <button type="button" className="btn" onClick={() => onMudarStatus(item, proximo.para)}>

@@ -5,6 +5,7 @@ import { estaLogado } from "../services/Auth"
 import { getErrorMessage } from "../services/api"
 import type { ItemLista, StatusLeitura } from "../types/ListaType"
 import ListaBookCard from "../components/ListaBookCard"
+import ReviewModal from "../components/ReviewModal"
 
 const PRATELEIRAS: { status: StatusLeitura; titulo: string; vazio: string }[] = [
   { status: "LENDO", titulo: "Lendo agora", vazio: "Nenhum livro aberto agora." },
@@ -62,6 +63,15 @@ export default function MinhaLista() {
       setItens(antes)
       avisar(getErrorMessage(e), true)
     }
+  }
+
+  const [itemReview, setItemReview] = useState<ItemLista | null>(null)
+
+  function reviewPublicada(review: NonNullable<ItemLista["review"]>) {
+    const id = itemReview?.id
+    setItens((lista) => lista.map((i) => (i.id === id ? { ...i, review } : i)))
+    setItemReview(null)
+    avisar("Review publicada")
   }
 
   const erro = logado ? erroApi : "Entre na sua conta pra ver sua lista."
@@ -133,7 +143,7 @@ export default function MinhaLista() {
               <ul>
                 {daPrateleira.map((item) => (
                   <li key={item.id}>
-                    <ListaBookCard item={item} onMudarStatus={mudarStatus} />
+                    <ListaBookCard item={item} onMudarStatus={mudarStatus} onEscreverReview={setItemReview} />
                   </li>
                 ))}
               </ul>
@@ -143,6 +153,10 @@ export default function MinhaLista() {
           </section>
         )
       })}
+
+      {itemReview && (
+        <ReviewModal item={itemReview} onFechar={() => setItemReview(null)} onPublicada={reviewPublicada} />
+      )}
 
       <div
         role="status"

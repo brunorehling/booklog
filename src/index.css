@@ -138,3 +138,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* modal abre subindo de leve */
+dialog.modal[open] { animation: subir .22s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5); }
+@keyframes subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
